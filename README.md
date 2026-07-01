@@ -1,90 +1,194 @@
-# Building Your Own Kafka-like System From Scratch: A Step-by-Step Guide
+# MiniKafka – A Kafka-Inspired Distributed Messaging System
 
-If you're looking to truly understand Kafka's architecture by implementing a simplified version yourself, you've come to the right place. Rather than just copying code, we'll build SimpleKafka incrementally, understanding each component as we go. This approach will give you a deep understanding of distributed messaging systems.
+MiniKafka is my implementation of a simplified Apache Kafka-like distributed messaging system built entirely in Java. The goal of this project is to understand the internal architecture and design principles of modern event streaming platforms by implementing each core component from scratch instead of treating Kafka as a black box.
 
-## Workflow Summary
-This incremental staged approach allows you to build and understand each component of a Kafka-like system starting from stage 1 to stage 7 in detail:
+This project focuses on learning distributed systems, network programming, storage engines, replication, leader election, and client-server communication through a hands-on implementation.
 
-1. Set up the project structure
-2. Create the core protocol layer
-3. Implementing Zookeeper Integration
-4. Building the storage layer
-5. Build the broker
-6. Develop the client library
-7. Building higher level producer and consumer APIs
-8. Test the system
+---
 
-## Stages 1 through 7
-For Stages 1 through 7, follow the detailed step by step [medium](https://medium.com/@buildthingsuseful/building-your-own-kafka-like-system-from-scratch-a-step-by-step-guide-d3c5f0a303c0) article while referencing the GitHub repository alongside it. This combination will help you progress through each section systematically.
+## 🚀 Project Goals
 
-By building each component yourself, you'll gain a deep understanding of Kafka's architecture and the design decisions behind it. This knowledge will be invaluable when working with the real Kafka or designing your own distributed systems.
+- Understand Kafka's internal architecture
+- Build a distributed messaging system from scratch
+- Learn binary communication protocols
+- Implement log-based message storage
+- Develop broker, producer, and consumer components
+- Explore leader election and broker coordination using ZooKeeper
+- Gain practical experience with distributed systems design
 
-## Testing the System
+---
 
-### 1. Compile the project using Maven:
-```shell
+## 🏗️ Development Roadmap
+
+The project is implemented incrementally to understand each component in depth.
+
+### Stage 1 – Project Setup
+- Maven project configuration
+- Project structure
+- Build configuration
+
+### Stage 2 – Core Protocol Layer
+- Binary wire protocol
+- Request and response serialization
+- Metadata communication
+- Client–broker communication
+
+### Stage 3 – ZooKeeper Integration
+- Broker registration
+- Controller election
+- Topic metadata management
+- Failure detection
+- Cluster coordination
+
+### Stage 4 – Storage Engine
+- Log segments
+- Message persistence
+- Offset indexing
+- Sequential disk writes
+
+### Stage 5 – Broker Implementation
+- Broker startup
+- Topic management
+- Request processing
+- Partition management
+
+### Stage 6 – Client Library
+- Metadata discovery
+- Producer communication
+- Consumer communication
+- Broker connection management
+
+### Stage 7 – Producer & Consumer APIs
+- High-level producer interface
+- High-level consumer interface
+- Offset tracking
+- Continuous polling
+
+### Stage 8 – System Testing
+- Multi-broker cluster
+- Leader election
+- Replication
+- Fault tolerance
+- Recovery testing
+
+---
+
+## 🛠️ Tech Stack
+
+- Java
+- Maven
+- Apache ZooKeeper
+- Java NIO
+- TCP Socket Programming
+- ByteBuffer
+- Concurrent Programming
+
+---
+
+## 📂 Project Structure
+
+```
+MiniKafka
+│
+├── docs
+├── docker
+├── scripts
+├── src
+│   ├── main
+│   │   ├── java
+│   │   │   └── com.minikafka
+│   │   └── resources
+│   └── test
+├── pom.xml
+├── README.md
+└── .gitignore
+```
+
+---
+
+## ▶️ Running the Project
+
+### Build
+
+```bash
 mvn clean package
 ```
 
-### 2. Start ZooKeeper
-```shell
-# Start ZooKeeper with default configuration
+### Start ZooKeeper
+
+```bash
 zkServer start
-
-# If that doesn't work, try:
-zookeeper-server-start /usr/local/etc/kafka/zookeeper.properties
-
-# Or create a simple config file:
-echo "tickTime=2000" > zk.cfg
-echo "dataDir=/tmp/zookeeper" >> zk.cfg
-echo "clientPort=2181" >> zk.cfg
-zookeeper-server-start zk.cfg
 ```
 
-### 3. Start Multiple Broker Instances
-```shell
-# Terminal 1 - Broker 1
+### Start Brokers
+
+Broker 1
+
+```bash
 java -cp target/simple-kafka-1.0-SNAPSHOT.jar com.simplekafka.broker.SimpleKafkaBroker 1 localhost 9091 2181
+```
 
-# Terminal 2 - Broker 2
+Broker 2
+
+```bash
 java -cp target/simple-kafka-1.0-SNAPSHOT.jar com.simplekafka.broker.SimpleKafkaBroker 2 localhost 9092 2181
+```
 
-# Terminal 3 - Broker 3
+Broker 3
+
+```bash
 java -cp target/simple-kafka-1.0-SNAPSHOT.jar com.simplekafka.broker.SimpleKafkaBroker 3 localhost 9093 2181
 ```
 
-### 4. Produce Messages
-```shell
+### Produce Messages
+
+```bash
 java -cp target/simple-kafka-1.0-SNAPSHOT.jar com.simplekafka.client.SimpleKafkaProducer localhost 9091 test-topic
 ```
 
-### 5. Consume Messages
-```shell
+### Consume Messages
+
+```bash
 java -cp target/simple-kafka-1.0-SNAPSHOT.jar com.simplekafka.client.SimpleKafkaConsumer localhost 9091 test-topic 0
 ```
 
-### Key Concepts to Focus On During Testing
+---
 
-#### 1. Topic Partitioning and Replication
-Watch how a topic gets divided into partitions and how those partitions are distributed across brokers.
+## 🧪 What I'm Learning
 
-#### 2. Leader and Follower Mechanics
-- How one broker becomes the leader
-- How followers replicate data from the leader
-- What happens when a leader fails and a new leader is elected
+While building MiniKafka, I'm exploring:
 
-#### 3. The Controller Role
-- The controller is elected through ZooKeeper
-- It manages partition assignments
-- It handles broker failures
-- A new controller is elected if the current one fails
+- Distributed system architecture
+- Event-driven messaging
+- Binary communication protocols
+- TCP networking
+- Broker discovery
+- Leader election
+- Data replication
+- Log-based storage engines
+- Concurrent programming
+- Fault tolerance and recovery
+- Client-server architecture
 
-#### 4. Message Persistence
-- The log segment structure
-- How messages are appended sequentially
-- How indices map offsets to file positions
+---
 
-#### 5. Client-Broker Protocol
-- The binary protocol format
-- Request/response patterns
-- How clients discover and connect to the right brokers
+## 📈 Future Enhancements
+
+- Consumer Groups
+- Exactly-once delivery
+- Compression
+- Authentication & Authorization
+- Persistent metadata service
+- Monitoring dashboard
+- Docker Compose deployment
+- Kubernetes deployment
+- Metrics & Observability
+
+---
+
+## 📚 References
+
+- Apache Kafka Documentation
+- Apache ZooKeeper Documentation
+- Java NIO Documentation
+- Medium tutorial series used as a learning reference while building the system
